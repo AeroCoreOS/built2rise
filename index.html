@@ -132,22 +132,18 @@ I'm built to rise, not break...</pre>
     // Initialize audio processing chain
     let audioProcessingInitialized = false;
     let useWebAudio = true; // Flag to track if Web Audio API is available
+    let limiter = null; // Store limiter reference for connection verification
     
     function initAudioProcessing() {
       if (audioProcessingInitialized) return;
-      
-      // Check if audio element has a source (required for createMediaElementSource)
-      if (!audioElement.src) {
-        console.warn('Audio element has no source yet, will initialize when source is set');
-        return;
-      }
       
       try {
         // CRITICAL: createMediaElementSource can only be called ONCE per audio element
         // It disconnects the audio element from its default output
         // After this, audio MUST go through Web Audio API chain
+        // NOTE: This can be called even when audio element has no source yet
         sourceNode = audioCtx.createMediaElementSource(audioElement);
-        console.log('MediaElementSource created successfully');
+        console.log('MediaElementSource created successfully (early initialization)');
         
         // Create dynamics compressor to prevent clipping and smooth audio
         compressor = audioCtx.createDynamicsCompressor();
@@ -181,7 +177,7 @@ I'm built to rise, not break...</pre>
         });
 
         // Create limiter to prevent clipping (final safety)
-        const limiter = audioCtx.createDynamicsCompressor();
+        limiter = audioCtx.createDynamicsCompressor();
         limiter.threshold.setValueAtTime(-1, audioCtx.currentTime);  // -1dB threshold
         limiter.knee.setValueAtTime(0, audioCtx.currentTime);        // Hard knee
         limiter.ratio.setValueAtTime(20, audioCtx.currentTime);     // 20:1 ratio (hard limit)
@@ -221,6 +217,64 @@ I'm built to rise, not break...</pre>
         console.warn('Falling back to direct audio element playback (no Web Audio processing)');
         useWebAudio = false;
         audioProcessingInitialized = true;
+      }
+    }
+    
+    // Verify audio connection and reconnect if needed
+    function verifyAudioConnection() {
+      if (!useWebAudio || !sourceNode) {
+        return true; // No Web Audio or no source node means no connection to verify
+      }
+      
+      try {
+        // Check if source node is connected to the first EQ node
+        // We can't directly check connections, but we can verify nodes exist
+        // and attempt to reconnect if needed
+        if (!sourceNode || !eqNodes.length || !compressor || !limiter || !gainNode) {
+          console.warn('Audio chain nodes missing, reconnecting...');
+          reconnectAudioChain();
+          return false;
+        }
+        
+        // Verify the chain is properly connected by checking node existence
+        // If all nodes exist, assume connection is intact
+        // Note: Web Audio API doesn't provide a direct way to check connections
+        // so we rely on proper initialization and reconnection if needed
+        return true;
+      } catch (e) {
+        console.error('Error verifying audio connection:', e);
+        return false;
+      }
+    }
+    
+    // Reconnect audio chain if disconnected
+    function reconnectAudioChain() {
+      if (!useWebAudio || !sourceNode) return;
+      
+      try {
+        // Disconnect all nodes first
+        if (sourceNode) {
+          sourceNode.disconnect();
+        }
+        eqNodes.forEach(node => node.disconnect());
+        if (compressor) compressor.disconnect();
+        if (limiter) limiter.disconnect();
+        if (gainNode) gainNode.disconnect();
+        
+        // Reconnect the chain: source -> EQ bands -> compressor -> limiter -> gain -> destination
+        let currentNode = sourceNode;
+        eqNodes.forEach(node => {
+          currentNode.connect(node);
+          currentNode = node;
+        });
+        currentNode.connect(compressor);
+        compressor.connect(limiter);
+        limiter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        console.log('Audio chain reconnected successfully');
+      } catch (e) {
+        console.error('Error reconnecting audio chain:', e);
       }
     }
 
@@ -312,17 +366,16 @@ I'm built to rise, not break...</pre>
       isLoading = true;
       isBuffering = false;
       
-      // Pause and reset current playback
+      // Pause and reset current playback WITHOUT clearing source
+      // Clearing source breaks the MediaElementSource connection
       if (audioElement.src) {
         audioElement.pause();
         audioElement.currentTime = 0;
       }
       
-      // Abort any previous load operations by resetting source
+      // Abort any previous load operations
       if (loadAbortController) {
-        // Reset audio element to abort previous load
-        audioElement.src = '';
-        audioElement.load();
+        loadAbortController.abort();
       }
       loadAbortController = new AbortController();
       
@@ -343,6 +396,9 @@ I'm built to rise, not break...</pre>
       const onCanPlay = () => {
         isLoading = false;
         currentTrack.textContent = track.title;
+        
+        // Verify connection before playing
+        verifyAudioConnection();
         
         if (autoPlay) {
           audioElement.play().catch(e => {
@@ -373,11 +429,15 @@ I'm built to rise, not break...</pre>
       
       // Set source and load
       try {
+        // Set new source (this preserves MediaElementSource connection)
         audioElement.src = track.file;
         audioElement.load();
         
-        // Ensure audio processing is initialized after source is set
+        // Ensure audio processing is initialized and verify connection
         ensureAudioProcessing();
+        
+        // Verify connection after source change
+        verifyAudioConnection();
       } catch (error) {
         console.error('Error setting audio source:', error);
         handlePlaybackError(error, index);
@@ -512,8 +572,9 @@ I'm built to rise, not break...</pre>
         });
       }
       
-      // Ensure audio processing is initialized
+      // Ensure audio processing is initialized and verify connection
       ensureAudioProcessing();
+      verifyAudioConnection();
     });
 
     audioElement.addEventListener('pause', () => {
@@ -622,6 +683,14 @@ I'm built to rise, not break...</pre>
         }
       }
       
+      // Verify and reconnect audio connection if needed
+      if (audioProcessingInitialized && useWebAudio) {
+        const isConnected = verifyAudioConnection();
+        if (!isConnected) {
+          console.log('Audio connection verified and reconnected if needed');
+        }
+      }
+      
       // Ensure audio context is running
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().then(() => {
@@ -665,6 +734,16 @@ I'm built to rise, not break...</pre>
     audioElement.loop = false; // We handle repeat manually for playlist
     audioElement.preload = 'metadata'; // Preload metadata for faster track switching
     
+    // Initialize audio processing EARLY - before any source is set
+    // This establishes the MediaElementSource connection immediately
+    // so it's ready when tracks are loaded
+    try {
+      initAudioProcessing();
+      console.log('Audio processing initialized early (before any source)');
+    } catch (e) {
+      console.warn('Early audio processing initialization failed, will retry when source is set:', e);
+    }
+    
     // Preload next track for seamless transitions
     function preloadNextTrack() {
       if (playlist.length === 0) return;
@@ -701,6 +780,10 @@ I'm built to rise, not break...</pre>
       console.log('Is playing:', isPlaying);
       console.log('Source node:', sourceNode ? 'exists' : 'null');
       console.log('Gain node:', gainNode ? `exists (value: ${gainNode.gain.value})` : 'null');
+      console.log('Compressor:', compressor ? 'exists' : 'null');
+      console.log('Limiter:', limiter ? 'exists' : 'null');
+      console.log('EQ nodes:', eqNodes.length);
+      console.log('Connection verified:', verifyAudioConnection());
       console.log('Current track index:', currentTrackIndex);
       console.log('Current track:', playlist[currentTrackIndex]?.title);
       console.log('========================');
