@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Built to Rise | EchoVerse Player</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>BUILT TO RISE</h1>
+    <p class="subtitle">An Anthem for Power, Form, and Recovery</p>
+  </header>
+
+  <main class="player-section">
+    <!-- Audio element (hidden, controlled by custom buttons) -->
+    <audio id="audioPlayer" preload="metadata"></audio>
+
+    <!-- Custom Music Player -->
+    <div class="music-player">
+      <div class="now-playing">
+        <div class="track-info">
+          <h3 id="currentTrack">Select a track</h3>
+          <p id="currentArtist">Built to Rise Collection</p>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <span id="currentTime">0:00</span>
+        <div class="progress-bar">
+          <div class="progress" id="progress"></div>
+          <div class="progress-handle" id="progressHandle"></div>
+        </div>
+        <span id="duration">0:00</span>
+      </div>
+
+      <div class="player-controls">
+        <button class="control-btn" id="prevBtn" title="Previous">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+        <button class="control-btn play-btn" id="playBtn" title="Play">
+          <svg viewBox="0 0 24 24" fill="currentColor" id="playIcon">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" id="pauseIcon" class="hidden">
+            <path d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+          </svg>
+        </button>
+        <button class="control-btn" id="nextBtn" title="Next">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+        <button class="control-btn repeat-btn" id="repeatBtn" title="Repeat">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+          </svg>
+        </button>
+        <button class="control-btn shuffle-btn" id="shuffleBtn" title="Shuffle">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="volume-control">
+        <label for="volumeSlider" class="sr-only">Volume</label>
+        <svg viewBox="0 0 24 24" fill="currentColor" class="volume-icon" aria-hidden="true">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <input type="range" id="volumeSlider" min="0" max="100" value="80" class="volume-slider" aria-label="Volume control">
+        <span id="volumeValue">80%</span>
+      </div>
+    </div>
+
+    <!-- Playlist -->
+    <div class="playlist-container">
+      <h2>Playlist</h2>
+      <div class="playlist" id="playlist"></div>
+    </div>
+
+    <section class="lyrics">
+      <h2>Lyrics</h2>
+      <pre>[Intro]
+Back up on it... steel in my step...
+
+[Verse 1]
+Load in the heel, don't ride on the toe...
+
+[Hook]
+I'm built to rise, not break...</pre>
+    </section>
+
+    <section class="form-tips">
+      <h2>Workout Form Tips</h2>
+      <table>
+        <tr><th>Exercise</th><th>Lyric Tie-in</th><th>Form Tip</th></tr>
+        <tr><td>Squat</td><td>"Load in the heel…"</td><td>Keep weight in heels, knees aligned</td></tr>
+        <tr><td>Deadlift</td><td>"Back flat, neck long…"</td><td>Neutral spine, hip hinge properly</td></tr>
+        <tr><td>Step-ups</td><td>"Flex that joint…"</td><td>Full extension, control the descent</td></tr>
+        <tr><td>Lunges</td><td>"Fire in my quads…"</td><td>Keep front knee over ankle</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="#">Buy the Poster</a> | <a href="#">Follow the Journey</a> | <a href="#">More Tracks</a></p>
+  </footer>
+
+  <script>
+    // Playlist with all MP3 files
+    const playlist = [
+      { title: "Built to Rise", file: "assets/Built to Rise.mp3" },
+      { title: "Built to Rise (Cover)", file: "assets/Built to Rise\" (Cover).mp3" },
+      { title: "Built to Rise (Vocals) (Cover)", file: "assets/Built to Rise\" (Vocals) (Cover).mp3" },
+      { title: "Built to Rise (Vocals) (Cover) Alt", file: "assets/Built to Rise\" (Vocals) (Cover) (1).mp3" },
+      { title: "Built to Rise (Alt)", file: "assets/built_to_rise.mp3" },
+      { title: "Huh", file: "assets/Huh..mp3" },
+      { title: "Huh (Alt)", file: "assets/Huh. (1).mp3" }
+    ];
+
+    // Audio context and nodes for enhanced sound
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioElement = document.getElementById('audioPlayer');
+    let sourceNode = null;
+    let gainNode = null;
+    let eqNodes = [];
+    let compressor = null;
+
+    // Initialize audio processing chain
+    let audioProcessingInitialized = false;
+    let useWebAudio = true; // Flag to track if Web Audio API is available
+    
+    function initAudioProcessing() {
+      if (audioProcessingInitialized) return;
+      
+      // Check if audio element has a source (required for createMediaElementSource)
+      if (!audioElement.src) {
+        console.warn('Audio element has no source yet, will initialize when source is set');
+        return;
+      }
+      
+      try {
+        // CRITICAL: createMediaElementSource can only be called ONCE per audio element
+        // It disconnects the audio element from its default output
+        // After this, audio MUST go through Web Audio API chain
+        sourceNode = audioCtx.createMediaElementSource(audioElement);
+        console.log('MediaElementSource created successfully');
+        
+        // Create dynamics compressor to prevent clipping and smooth audio
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-24, audioCtx.currentTime); // -24dB threshold
+        compressor.knee.setValueAtTime(30, audioCtx.currentTime);        // 30dB knee
+        compressor.ratio.setValueAtTime(12, audioCtx.currentTime);     // 12:1 ratio
+        compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);  // 3ms attack
+        compressor.release.setValueAtTime(0.25, audioCtx.currentTime);  // 250ms release
+        
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.8; // Start at 80% volume
+
+        // Create optimized multi-band EQ for enhanced sound (safe gain levels)
+        const eqBands = [
+          { freq: 60, gain: 1.5, type: 'lowshelf', Q: 1 },      // Bass boost (reduced from 2.5)
+          { freq: 250, gain: 1.0, type: 'peaking', Q: 1.5 },   // Low-mid
+          { freq: 1000, gain: 0.7, type: 'peaking', Q: 1.2 },   // Mid (slight reduction)
+          { freq: 4000, gain: 1.2, type: 'peaking', Q: 1.5 },  // High-mid
+          { freq: 10000, gain: 1.0, type: 'highshelf', Q: 1 }   // Treble boost (reduced from 2.0)
+        ];
+
+        eqNodes = eqBands.map(band => {
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = band.type;
+          filter.frequency.setValueAtTime(band.freq, audioCtx.currentTime);
+          filter.gain.setValueAtTime(band.gain, audioCtx.currentTime);
+          if (band.Q) {
+            filter.Q.setValueAtTime(band.Q, audioCtx.currentTime);
+          }
+          return filter;
+        });
+
+        // Create limiter to prevent clipping (final safety)
+        const limiter = audioCtx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-1, audioCtx.currentTime);  // -1dB threshold
+        limiter.knee.setValueAtTime(0, audioCtx.currentTime);        // Hard knee
+        limiter.ratio.setValueAtTime(20, audioCtx.currentTime);     // 20:1 ratio (hard limit)
+        limiter.attack.setValueAtTime(0.001, audioCtx.currentTime);  // 1ms attack
+        limiter.release.setValueAtTime(0.01, audioCtx.currentTime);  // 10ms release
+
+        // Connect audio chain: source -> EQ bands -> compressor -> limiter -> gain -> destination
+        let currentNode = sourceNode;
+        eqNodes.forEach(node => {
+          currentNode.connect(node);
+          currentNode = node;
+        });
+        currentNode.connect(compressor);
+        compressor.connect(limiter);
+        limiter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        console.log('Audio processing chain connected successfully');
+        console.log('Audio context state:', audioCtx.state);
+        console.log('Gain node value:', gainNode.gain.value);
+        
+        audioProcessingInitialized = true;
+        useWebAudio = true;
+      } catch (e) {
+        console.error('Audio processing initialization error:', e);
+        
+        // If MediaElementSource already exists, we can't create it again
+        // This means audio processing was already initialized
+        if (e.name === 'InvalidStateError' || e.message.includes('already created')) {
+          console.log('MediaElementSource already exists, audio processing may already be initialized');
+          audioProcessingInitialized = true;
+          useWebAudio = true;
+          return;
+        }
+        
+        // Fallback: use audio element directly without Web Audio API
+        console.warn('Falling back to direct audio element playback (no Web Audio processing)');
+        useWebAudio = false;
+        audioProcessingInitialized = true;
+      }
+    }
+
+    // Player state
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let isRepeating = true;
+    let isShuffling = false;
+    let playHistory = [];
+    let isLoading = false;
+    let isBuffering = false;
+    let loadAbortController = null;
+    let trackSwitchDebounce = null;
+
+    // DOM elements
+    const playBtn = document.getElementById('playBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeValue = document.getElementById('volumeValue');
+    const currentTrack = document.getElementById('currentTrack');
+    const currentTime = document.getElementById('currentTime');
+    const duration = document.getElementById('duration');
+    const progress = document.getElementById('progress');
+    const progressHandle = document.getElementById('progressHandle');
+    const progressBar = document.querySelector('.progress-bar');
+    const playlistEl = document.getElementById('playlist');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+
+    // Initialize playlist
+    function initPlaylist() {
+      playlistEl.innerHTML = '';
+      playlist.forEach((track, index) => {
+        const trackEl = document.createElement('div');
+        trackEl.className = 'playlist-item';
+        if (index === currentTrackIndex) {
+          trackEl.classList.add('active');
+        }
+        trackEl.innerHTML = `
+          <span class="track-number">${index + 1}</span>
+          <span class="track-title">${track.title}</span>
+          <span class="track-duration">--:--</span>
+        `;
+        trackEl.addEventListener('click', () => playTrack(index));
+        playlistEl.appendChild(trackEl);
+      });
+    }
+
+    // Format time
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Update progress bar
+    function updateProgress() {
+      if (audioElement.duration) {
+        const percent = (audioElement.currentTime / audioElement.duration) * 100;
+        progress.style.width = percent + '%';
+        progressHandle.style.left = percent + '%';
+        currentTime.textContent = formatTime(audioElement.currentTime);
+        duration.textContent = formatTime(audioElement.duration);
+      }
+    }
+
+    // Play track with proper cleanup and error handling
+    function playTrack(index, autoPlay = true) {
+      if (index < 0 || index >= playlist.length) return;
+      
+      // Debounce rapid track switching
+      if (trackSwitchDebounce) {
+        clearTimeout(trackSwitchDebounce);
+      }
+      
+      trackSwitchDebounce = setTimeout(() => {
+        _playTrackInternal(index, autoPlay);
+      }, 100);
+    }
+    
+    function _playTrackInternal(index, autoPlay) {
+      if (index < 0 || index >= playlist.length) return;
+      
+      // Cleanup previous track
+      isLoading = true;
+      isBuffering = false;
+      
+      // Pause and reset current playback
+      if (audioElement.src) {
+        audioElement.pause();
+        audioElement.currentTime = 0;
+      }
+      
+      // Abort any previous load operations by resetting source
+      if (loadAbortController) {
+        // Reset audio element to abort previous load
+        audioElement.src = '';
+        audioElement.load();
+      }
+      loadAbortController = new AbortController();
+      
+      // Update track index and UI
+      currentTrackIndex = index;
+      const track = playlist[index];
+      currentTrack.textContent = track.title;
+      
+      // Update playlist UI
+      document.querySelectorAll('.playlist-item').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+      
+      // Show loading state
+      currentTrack.textContent = `Loading: ${track.title}...`;
+      
+      // Set up one-time event listeners for this track load
+      const onCanPlay = () => {
+        isLoading = false;
+        currentTrack.textContent = track.title;
+        
+        if (autoPlay) {
+          audioElement.play().catch(e => {
+            console.error('Play error:', e);
+            handlePlaybackError(e, index);
+          });
+        }
+        
+        // Clean up listeners
+        audioElement.removeEventListener('canplay', onCanPlay);
+        audioElement.removeEventListener('error', onError);
+      };
+      
+      const onError = (e) => {
+        isLoading = false;
+        currentTrack.textContent = `Error loading: ${track.title}`;
+        console.error('Track load error:', e);
+        handlePlaybackError(e, index);
+        
+        // Clean up listeners
+        audioElement.removeEventListener('canplay', onCanPlay);
+        audioElement.removeEventListener('error', onError);
+      };
+      
+      // Add event listeners (once: true ensures they're removed after firing)
+      audioElement.addEventListener('canplay', onCanPlay, { once: true });
+      audioElement.addEventListener('error', onError, { once: true });
+      
+      // Set source and load
+      try {
+        audioElement.src = track.file;
+        audioElement.load();
+        
+        // Ensure audio processing is initialized after source is set
+        ensureAudioProcessing();
+      } catch (error) {
+        console.error('Error setting audio source:', error);
+        handlePlaybackError(error, index);
+        isLoading = false;
+      }
+    }
+    
+    // Handle playback errors with recovery
+    function handlePlaybackError(error, trackIndex) {
+      console.error('Playback error:', error);
+      
+      // Show error message to user
+      const track = playlist[trackIndex];
+      currentTrack.textContent = `Error: ${track.title}`;
+      
+      // Try to skip to next track after a delay
+      setTimeout(() => {
+        if (currentTrackIndex === trackIndex) {
+          // Only skip if still on the failed track
+          nextTrack();
+        }
+      }, 2000);
+    }
+
+    // Next track
+    function nextTrack() {
+      if (isLoading) return; // Prevent switching during load
+      
+      // Save current track to history for shuffle
+      if (isShuffling && currentTrackIndex >= 0) {
+        playHistory.push(currentTrackIndex);
+        if (playHistory.length > 10) playHistory.shift(); // Limit history size
+      }
+      
+      if (isShuffling) {
+        let nextIndex;
+        let attempts = 0;
+        do {
+          nextIndex = Math.floor(Math.random() * playlist.length);
+          attempts++;
+          if (attempts > 100) break; // Prevent infinite loop
+        } while (nextIndex === currentTrackIndex && playlist.length > 1);
+        playTrack(nextIndex);
+      } else {
+        const next = (currentTrackIndex + 1) % playlist.length;
+        playTrack(next);
+      }
+    }
+
+    // Previous track
+    function prevTrack() {
+      if (isLoading) return; // Prevent switching during load
+      
+      if (isShuffling && playHistory.length > 0) {
+        const prevIndex = playHistory.pop();
+        if (prevIndex !== undefined) {
+          playTrack(prevIndex);
+        } else {
+          // Fallback to previous in playlist
+          const prev = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+          playTrack(prev);
+        }
+      } else {
+        const prev = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+        playTrack(prev);
+      }
+    }
+
+    // Event listeners
+    playBtn.addEventListener('click', () => {
+      if (isLoading) return; // Disable during load
+      
+      if (isPlaying) {
+        audioElement.pause();
+      } else {
+        if (audioElement.src && audioElement.readyState >= 2) { // HAVE_CURRENT_DATA
+          audioElement.play().catch(e => {
+            console.error('Play error:', e);
+            handlePlaybackError(e, currentTrackIndex);
+          });
+        } else {
+          playTrack(currentTrackIndex);
+        }
+      }
+    });
+
+    prevBtn.addEventListener('click', prevTrack);
+    nextBtn.addEventListener('click', nextTrack);
+
+    repeatBtn.addEventListener('click', () => {
+      isRepeating = !isRepeating;
+      repeatBtn.classList.toggle('active', isRepeating);
+      audioElement.loop = isRepeating;
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      isShuffling = !isShuffling;
+      shuffleBtn.classList.toggle('active', isShuffling);
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      const volume = e.target.value / 100;
+      if (gainNode && useWebAudio) {
+        gainNode.gain.value = volume;
+      } else {
+        // Fallback: use audio element volume if Web Audio not available
+        audioElement.volume = volume;
+      }
+      volumeValue.textContent = e.target.value + '%';
+    });
+
+    progressBar.addEventListener('click', (e) => {
+      if (audioElement.duration) {
+        const rect = progressBar.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        audioElement.currentTime = percent * audioElement.duration;
+      }
+    });
+
+    // Audio element events
+    audioElement.addEventListener('play', () => {
+      isPlaying = true;
+      playIcon.classList.add('hidden');
+      pauseIcon.classList.remove('hidden');
+      
+      // Ensure audio context is running
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => {
+          console.log('Audio context resumed on play');
+        }).catch(e => {
+          console.error('Failed to resume audio context:', e);
+        });
+      }
+      
+      // Ensure audio processing is initialized
+      ensureAudioProcessing();
+    });
+
+    audioElement.addEventListener('pause', () => {
+      isPlaying = false;
+      playIcon.classList.remove('hidden');
+      pauseIcon.classList.add('hidden');
+    });
+
+    audioElement.addEventListener('timeupdate', updateProgress);
+
+    audioElement.addEventListener('ended', () => {
+      if (isRepeating) {
+        audioElement.currentTime = 0;
+        audioElement.play().catch(e => {
+          console.error('Repeat play error:', e);
+          handlePlaybackError(e, currentTrackIndex);
+        });
+      } else {
+        nextTrack();
+      }
+    });
+    
+    // Handle buffering state
+    audioElement.addEventListener('waiting', () => {
+      isBuffering = true;
+      currentTrack.textContent = `Buffering: ${playlist[currentTrackIndex]?.title || 'Track'}...`;
+    });
+    
+    audioElement.addEventListener('canplay', () => {
+      isBuffering = false;
+      if (!isLoading && playlist[currentTrackIndex]) {
+        currentTrack.textContent = playlist[currentTrackIndex].title;
+      }
+    });
+    
+    audioElement.addEventListener('canplaythrough', () => {
+      isBuffering = false;
+      if (!isLoading && playlist[currentTrackIndex]) {
+        currentTrack.textContent = playlist[currentTrackIndex].title;
+      }
+    });
+    
+    // Handle network errors
+    audioElement.addEventListener('error', (e) => {
+      const error = audioElement.error;
+      if (error) {
+        let errorMsg = 'Unknown error';
+        switch (error.code) {
+          case error.MEDIA_ERR_ABORTED:
+            errorMsg = 'Load aborted';
+            break;
+          case error.MEDIA_ERR_NETWORK:
+            errorMsg = 'Network error';
+            break;
+          case error.MEDIA_ERR_DECODE:
+            errorMsg = 'Decode error';
+            break;
+          case error.MEDIA_ERR_SRC_NOT_SUPPORTED:
+            errorMsg = 'Format not supported';
+            break;
+        }
+        console.error('Audio error:', errorMsg, error);
+        handlePlaybackError(new Error(errorMsg), currentTrackIndex);
+      }
+    });
+    
+    // Handle stalled playback
+    audioElement.addEventListener('stalled', () => {
+      console.warn('Playback stalled, attempting recovery...');
+      if (isPlaying && !isBuffering) {
+        audioElement.load();
+        audioElement.play().catch(e => {
+          console.error('Recovery play error:', e);
+        });
+      }
+    });
+
+    audioElement.addEventListener('loadedmetadata', () => {
+      updateProgress();
+      // Update duration in playlist
+      const trackEl = document.querySelectorAll('.playlist-item')[currentTrackIndex];
+      if (trackEl) {
+        const durationEl = trackEl.querySelector('.track-duration');
+        if (durationEl) {
+          durationEl.textContent = formatTime(audioElement.duration);
+        }
+      }
+    });
+
+    // Initialize audio processing early - before any track plays
+    // This must happen before the audio element is used
+    function ensureAudioProcessing() {
+      if (!audioProcessingInitialized) {
+        try {
+          initAudioProcessing();
+          // Sync volume slider with gain node (ensure they match)
+          if (gainNode) {
+            const currentVolume = Math.round(gainNode.gain.value * 100);
+            volumeSlider.value = currentVolume;
+            volumeValue.textContent = currentVolume + '%';
+          }
+        } catch (e) {
+          console.error('Failed to initialize audio processing:', e);
+          // Fallback: use audio element directly without Web Audio API
+          audioProcessingInitialized = true; // Prevent retry
+        }
+      }
+      
+      // Ensure audio context is running
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => {
+          console.log('Audio context resumed');
+        }).catch(e => {
+          console.error('Failed to resume audio context:', e);
+        });
+      }
+    }
+    
+    // Initialize audio processing when first track loads
+    audioElement.addEventListener('canplay', () => {
+      ensureAudioProcessing();
+    }, { once: true });
+    
+    // Also initialize when source is set (before canplay)
+    audioElement.addEventListener('loadstart', () => {
+      ensureAudioProcessing();
+    }, { once: true });
+    
+    // Also try to initialize on user interaction (browser autoplay policy)
+    const resumeAudioContext = () => {
+      ensureAudioProcessing();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => {
+          console.log('Audio context resumed on user interaction');
+        }).catch(e => {
+          console.error('Failed to resume audio context:', e);
+        });
+      }
+    };
+    
+    // Listen for any user interaction to resume audio
+    document.addEventListener('click', resumeAudioContext, { once: true });
+    document.addEventListener('touchstart', resumeAudioContext, { once: true });
+    playBtn.addEventListener('click', resumeAudioContext, { once: true });
+
+    // Initialize
+    initPlaylist();
+    repeatBtn.classList.add('active');
+    audioElement.loop = false; // We handle repeat manually for playlist
+    audioElement.preload = 'metadata'; // Preload metadata for faster track switching
+    
+    // Preload next track for seamless transitions
+    function preloadNextTrack() {
+      if (playlist.length === 0) return;
+      
+      const nextIndex = isShuffling 
+        ? Math.floor(Math.random() * playlist.length)
+        : (currentTrackIndex + 1) % playlist.length;
+      
+      const nextTrack = playlist[nextIndex];
+      if (nextTrack) {
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = nextTrack.file;
+        link.as = 'audio';
+        document.head.appendChild(link);
+      }
+    }
+    
+    // Preload next track when current track starts playing
+    audioElement.addEventListener('play', () => {
+      preloadNextTrack();
+    });
+    
+    // Debug function to check audio state
+    window.debugAudio = function() {
+      console.log('=== Audio Debug Info ===');
+      console.log('Audio context state:', audioCtx.state);
+      console.log('Audio processing initialized:', audioProcessingInitialized);
+      console.log('Using Web Audio:', useWebAudio);
+      console.log('Audio element src:', audioElement.src);
+      console.log('Audio element readyState:', audioElement.readyState);
+      console.log('Audio element paused:', audioElement.paused);
+      console.log('Audio element volume:', audioElement.volume);
+      console.log('Is playing:', isPlaying);
+      console.log('Source node:', sourceNode ? 'exists' : 'null');
+      console.log('Gain node:', gainNode ? `exists (value: ${gainNode.gain.value})` : 'null');
+      console.log('Current track index:', currentTrackIndex);
+      console.log('Current track:', playlist[currentTrackIndex]?.title);
+      console.log('========================');
+    };
+  </script>
+</body>
+</html>
